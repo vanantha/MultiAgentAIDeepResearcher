@@ -1,0 +1,19 @@
+# --- LangGraph Ecosystem & Agent Framework ---
+langgraph>=1.0.0,<2.0.0
+langgraph-cli[inmem]>=0.2.0
+langchain>=0.3.0
+langchain-openai>=0.2.0
+langsmith>=0.1.0          # tracing + evaluations (langsmith-simple.py, agent-eval.py)
+openai>=1.40.0
+
+# --- Frontend & Data Analysis ---
+streamlit>=1.36.0
+pandas>=2.0.0
+
+# --- Web Server & Utilities ---
+flask[async]==3.0.0
+flask-cors==4.0.0
+python-dotenv==1.0.0
+requests==2.31.0
+pypdf==4.0.1
+pydantic>=2.7.4

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 AI Deep Research Agent</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabler-icons@latest/tabler-icons.min.css">
+    <style>
+        :root {
+            --surface-2: #ffffff;
+            --surface-1: #f5f5f5;
+            --surface-0: #ebebeb;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --border: #d9d9d9;
+            --border-strong: #cccccc;
+            --bg-accent: #e8f4fd;
+            --fill-accent: #0066cc;
+            --text-accent: #0066cc;
+            --on-accent: #ffffff;
+            --bg-success: #e8f5e9;
+            --fill-success: #4caf50;
+            --text-success: #2e7d32;
+            --on-success: #ffffff;
+            --radius: 8px;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --surface-2: #1a1a1a;
+                --surface-1: #2a2a2a;
+                --surface-0: #333333;
+                --text-primary: #ffffff;
+                --text-secondary: #cccccc;
+                --text-muted: #888888;
+                --border: #444444;
+                --border-strong: #555555;
+                --bg-accent: #1a3a52;
+                --fill-accent: #0066cc;
+                --text-accent: #64b5f6;
+                --on-accent: #ffffff;
+                --bg-success: #1b5e20;
+                --fill-success: #4caf50;
+                --text-success: #81c784;
+                --on-success: #ffffff;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            font-family: var(--font-sans);
+            background: var(--surface-0);
+            color: var(--text-primary);
+        }
+
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 24px 16px; 
+        }
+
+        .header { 
+            text-align: center; 
+            margin-bottom: 32px; 
+            padding: 24px 0;
+        }
+
+        .header h1 { 
+            font-size: 28px; 
+            font-weight: 500; 
+            margin-bottom: 8px; 
+        }
+
+        .header p { 
+            color: var(--text-secondary); 
+            font-size: 15px; 
+        }
+
+        .research-form { 
+            background: var(--surface-2); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .form-group { 
+            margin-bottom: 20px; 
+        }
+
+        .form-group label { 
+            display: block; 
+            font-size: 14px; 
+            font-weight: 500; 
+            margin-bottom: 8px; 
+            color: var(--text-primary);
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            color: var(--text-primary);
+            background: var(--surface-1);
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--fill-accent);
+            background: var(--surface-2);
+        }
+
+        .form-group textarea { 
+            min-height: 100px; 
+            resize: vertical; 
+            font-family: var(--font-sans);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-strong);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            background: var(--surface-1);
+        }
+
+        .upload-area:hover { 
+            background: var(--surface-0);
+            border-color: var(--fill-accent);
+        }
+
+        .upload-area.drag-over { 
+            background: var(--bg-accent);
+            border-color: var(--fill-accent);
+        }
+
+        .upload-icon { 
+            font-size: 32px; 
+            margin-bottom: 12px; 
+        }
+
+        .upload-text { 
+            color: var(--text-secondary); 
+            font-size: 14px; 
+            margin-bottom: 4px; 
+        }
+
+        .upload-hint { 
+            color: var(--text-muted); 
+            font-size: 13px; 
+        }
+
+        #fileInput { 
+            display: none; 
+        }
+
+        .file-list { 
+            margin-top: 12px; 
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--surface-1);
+            border-radius: var(--radius);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .file-remove {
+            margin-left: auto;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 4px;
+        }
+
+        .file-remove:hover {
+            color: #d32f2f;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+        }
+
+        button:hover { 
+            background: var(--surface-1);
+            border-color: var(--fill-accent);
+        }
+
+        button:active { 
+            transform: scale(0.98); 
+        }
+
+        .btn-primary {
+            background: var(--fill-accent);
+            color: var(--on-accent);
+            border-color: var(--fill-accent);
+        }
+
+        .btn-primary:hover { 
+            opacity: 0.9; 
+        }
+
+        .btn-primary:disabled { 
+            opacity: 0.5; 
+            cursor: not-allowed; 
+        }
+
+        .progress-section {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .progress-section.active { 
+            display: block; 
+        }
+
+        .progress-title { 
+            font-size: 16px; 
+            font-weight: 500; 
+            margin-bottom: 16px;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: var(--surface-1);
+            border-radius: var(--radius);
+            font-size: 14px;
+        }
+
+        .progress-item.done { 
+            opacity: 0.7; 
+        }
+
+        .progress-item.active { 
+            background: var(--bg-accent); 
+        }
+
+        .progress-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .progress-item.pending .progress-dot {
+            background: var(--border);
+            color: var(--text-secondary);
+        }
+
+        .progress-item.active .progress-dot {
+            background: var(--fill-accent);
+            color: var(--on-accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        .progress-item.done .progress-dot {
+            background: var(--fill-success);
+            color: var(--on-success);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active { 
+            display: block; 
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--fill-accent);
+        }
+
+        .report-section {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .report-section h2 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-section h3 {
+            font-size: 15px;
+            font-weight: 500;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+
+        .report-section p {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .finding {
+            background: var(--surface-1);
+            border-left: 3px solid var(--fill-accent);
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            border-radius: 0;
+        }
+
+        .finding-claim {
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .finding-meta {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: var(--bg-accent);
+            color: var(--text-accent);
+            font-size: 12px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .badge.verified {
+            background: var(--bg-success);
+            color: var(--text-success);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .trace-log {
+            background: var(--surface-0);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+        }
+
+        .trace-entry { 
+            padding: 4px 0; 
+            word-break: break-word;
+        }
+
+        .error {
+            background: #ffebee;
+            border-left: 3px solid #d32f2f;
+            color: #b71c1c;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--fill-accent);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+            margin-left: 4px;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% { opacity: 0.5; }
+            40% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 AI Deep Research Agent</h1>
+            <p>Multi-hop research with source validation, contradiction detection, and intelligent synthesis</p>
+        </div>
+
+        <!-- Research Form -->
+        <div class="research-form" id="formSection">
+            <form id="researchForm">
+                <div class="form-group">
+                    <label for="question">Research Question</label>
+                    <textarea 
+                        id="question" 
+                        placeholder="E.g., How have LLM inference costs changed since 2023 and what is driving the drop?"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Research Papers (Optional)</label>
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-text">Click to upload research papers</div>
+                        <div class="upload-hint">TXT, MD, or PDF (max 16MB total)</div>
+                        <input type="file" id="fileInput" multiple accept=".txt,.md,.pdf">
+                    </div>
+                    <div class="file-list" id="fileList"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        🔍 Start Research
+                    </button>
+                    <button type="button" onclick="resetForm()">Clear</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section" id="progressSection">
+            <div class="progress-title">Research in Progress<span class="loading"></span></div>
+            <div class="progress-item done" data-step="retrieve">
+                <div class="progress-dot">✓</div>
+                <span>Retrieving sources</span>
+            </div>
+            <div class="progress-item pending" data-step="analyze">
+                <div class="progress-dot">2</div>
+                <span>Analyzing findings</span>
+            </div>
+            <div class="progress-item pending" data-step="fact_check">
+                <div class="progress-dot">3</div>
+                <span>Validating claims</span>
+            </div>
+            <div class="progress-item pending" data-step="bias_analysis">
+                <div class="progress-dot">4</div>
+                <span>Detecting bias</span>
+            </div>
+            <div class="progress-item pending" data-step="insight">
+                <div class="progress-dot">5</div>
+                <span>Generating insights</span>
+            </div>
+            <div class="progress-item pending" data-step="report">
+                <div class="progress-dot">6</div>
+                <span>Building report</span>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-label">Sources</div>
+                    <div class="stat-value" id="sourcesCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Findings</div>
+                    <div class="stat-value" id="findingsCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Verified</div>
+                    <div class="stat-value" id="verifiedCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Research Hops</div>
+                    <div class="stat-value" id="hopsCount">0</div>
+                </div>
+            </div>
+
+            <!-- Executive Summary -->
+            <div class="report-section">
+                <h2>Executive Summary</h2>
+                <p id="summary"></p>
+            </div>
+
+            <!-- Findings -->
+            <div class="report-section" id="findingsSection">
+                <h2>Key Findings</h2>
+                <div id="findingsList"></div>
+            </div>
+
+            <!-- Trace Log -->
+            <div class="report-section">
+                <h2>Execution Trace</h2>
+                <div class="trace-log" id="traceLog"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button type="button" onclick="resetForm()">🔄 New Research</button>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+            <p>Enter a research question and optional papers to begin</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000/api/research';
+        let uploadedFiles = [];
+
+        // File upload handling
+        document.getElementById('uploadArea').addEventListener('click', () => {
+            document.getElementById('fileInput').click();
+        });
+
+        document.getElementById('uploadArea').addEventListener('dragover', (e) => {
+            e.preventDefault();
+            document.getElementById('uploadArea').classList.add('drag-over');
+        });
+
+        document.getElementById('uploadArea').addEventListener('dragleave', () => {
+            document.getElementById('uploadArea').classList.remove('drag-over');
+        });
+
+        document.getElementById('uploadArea').addEventListener('drop', (e) => {
+            e.preventDefault();
+            document.getElementById('uploadArea').classList.remove('drag-over');
+            uploadedFiles = Array.from(e.dataTransfer.files);
+            updateFileList();
+        });
+
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            uploadedFiles = Array.from(e.target.files);
+            updateFileList();
+        });
+
+        function updateFileList() {
+            const list = document.getElementById('fileList');
+            list.innerHTML = '';
+            uploadedFiles.forEach((file, idx) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `
+                    📎 ${file.name}
+                    <span class="file-remove" onclick="removeFile(${idx})">✕</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        window.removeFile = (idx) => {
+            uploadedFiles.splice(idx, 1);
+            updateFileList();
+        };
+
+        // Form submission
+        document.getElementById('researchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const question = document.getElementById('question').value.trim();
+            if (!question) return;
+
+            showProgress();
+            await submitResearch(question);
+        });
+
+        async function submitResearch(question) {
+            try {
+                const formData = new FormData();
+                formData.append('question', question);
+                
+                uploadedFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+
+                document.getElementById('submitBtn').disabled = true;
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'Research failed');
+                }
+            } catch (error) {
+                showError(`Connection error: ${error.message}. Make sure the backend server is running on http://localhost:5000`);
+            } finally {
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function showProgress() {
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('progressSection').classList.add('active');
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        function displayResults(data) {
+            document.getElementById('progressSection').classList.remove('active');
+            document.getElementById('resultsSection').classList.add('active');
+
+            // Update stats
+            const stats = data.stats || {};
+            document.getElementById('sourcesCount').textContent = stats.sources_count || '0';
+            document.getElementById('findingsCount').textContent = stats.findings_count || '0';
+            document.getElementById('verifiedCount').textContent = stats.verified_count || '0';
+            document.getElementById('hopsCount').textContent = stats.hops || '1';
+
+            // Update summary
+            document.getElementById('summary').textContent = data.summary || 'Research completed.';
+
+            // Add findings
+            const findingsList = document.getElementById('findingsList');
+            const findings = data.findings || [];
+            
+            if (findings.length === 0) {
+                findingsList.innerHTML = '<p style="color: var(--text-muted);">No findings generated.</p>';
+            } else {
+                findingsList.innerHTML = findings.map(f => `
+                    <div class="finding">
+                        <div class="finding-claim">${f.claim}</div>
+                        <div class="finding-meta">
+                            <span>Sources: ${(f.supporting_source_ids || []).join(', ') || 'N/A'}</span>
+                            <span class="badge ${f.verified ? 'verified' : ''}">
+                                ${f.verified ? '✓ Verified' : '? Unverified'}
+                            </span>
+                            <span>Confidence: ${Math.round((f.confidence || 0) * 100)}%</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Add trace log
+            const traceLog = document.getElementById('traceLog');
+            const trace = (data.trace || []);
+            
+            if (trace.length === 0) {
+                traceLog.innerHTML = '<div class="trace-entry">No execution trace available</div>';
+            } else {
+                traceLog.innerHTML = trace.map(t => {
+                    let entry = `→ ${t.node}`;
+                    if (t.hop) entry += ` (hop ${t.hop})`;
+                    if (t.new_sources) entry += `: retrieved ${t.new_sources} sources`;
+                    if (t.findings) entry += `: generated ${t.findings} findings`;
+                    if (t.verified_findings !== undefined) entry += `: verified ${t.verified_findings}/${t.total_findings}`;
+                    return `<div class="trace-entry">${entry}</div>`;
+                }).join('');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('progressSection').classList.remove('active');
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.innerHTML = `<strong>Error:</strong> ${message}`;
+            document.getElementById('formSection').insertBefore(errorDiv, document.getElementById('formSection').firstChild);
+            
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        function resetForm() {
+            document.getElementById('researchForm').reset();
+            uploadedFiles = [];
+            updateFileList();
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('progressSection').classList.remove('active');
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('emptyState').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
